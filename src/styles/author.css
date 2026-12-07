@@ -3,6 +3,7 @@
   margin-top: 1rem;
   color: #fe2079;
   font-family: 'Road Rage', Inconsolata, monospace;
+  text-transform: uppercase;
   text-shadow: 0 0 40px #fe2079;
   font-size: 2rem;
 }

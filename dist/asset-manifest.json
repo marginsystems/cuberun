@@ -1,0 +1,28 @@
+{
+  "files": {
+    "main.css": "./static/css/main.0768f8c5.chunk.css",
+    "main.js": "./static/js/main.626abc2d.chunk.js",
+    "runtime-main.js": "./static/js/runtime-main.543a1102.js",
+    "static/js/2.21ae6c6f.chunk.js": "./static/js/2.21ae6c6f.chunk.js",
+    "index.html": "./index.html",
+    "static/js/2.21ae6c6f.chunk.js.LICENSE.txt": "./static/js/2.21ae6c6f.chunk.js.LICENSE.txt",
+    "static/media/gameMenu.css": "./static/media/Knewave-Regular.60200a0a.ttf",
+    "static/media/cuberun-logo.2a67aff7.png": "./static/media/cuberun-logo.2a67aff7.png",
+    "static/media/enginetextureflip.d0f77b17.png": "./static/media/enginetextureflip.d0f77b17.png",
+    "static/media/galaxy.ef4e164b.jpg": "./static/media/galaxy.ef4e164b.jpg",
+    "static/media/galaxyTextureBW.3bf07a9f.png": "./static/media/galaxyTextureBW.3bf07a9f.png",
+    "static/media/grid-rainbow.1dc05ea5.png": "./static/media/grid-rainbow.1dc05ea5.png",
+    "static/media/intro-loop.85c70e50.mp3": "./static/media/intro-loop.85c70e50.mp3",
+    "static/media/main-nodrums.b36a5309.mp3": "./static/media/main-nodrums.b36a5309.mp3",
+    "static/media/main-onlydrums.f5b7b0b0.mp3": "./static/media/main-onlydrums.f5b7b0b0.mp3",
+    "static/media/noise.2793ebd0.png": "./static/media/noise.2793ebd0.png",
+    "static/media/spaceship.e86972b1.gltf": "./static/media/spaceship.e86972b1.gltf",
+    "static/media/speedup.d71ead93.mp3": "./static/media/speedup.d71ead93.mp3"
+  },
+  "entrypoints": [
+    "static/js/runtime-main.543a1102.js",
+    "static/js/2.21ae6c6f.chunk.js",
+    "static/css/main.0768f8c5.chunk.css",
+    "static/js/main.626abc2d.chunk.js"
+  ]
+}

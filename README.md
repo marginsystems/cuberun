@@ -38,3 +38,7 @@ The development process will be detailed on my [website](https://adamkarlsten.co
 * Right: D, RightArrow
 
 Touch devices have on-screen controls.
+
+## Open Web Arcade build
+
+The `openwebarcade` branch is a static build of this game for Open Web Arcade. The original Road Rage and Commando fonts have no redistributable licence, so Knewave and Bangers (SIL OFL 1.1, licence texts in `src/fonts` and `public/fonts`) stand in for them under the same CSS family names. The Draco decoder (Apache 2.0) is bundled in `public/draco` instead of loaded from gstatic. Upstream: https://github.com/akarlsten/cuberun

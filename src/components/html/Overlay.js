@@ -62,9 +62,9 @@ const Overlay = () => {
             <Loader active={active} progress={progress} />
           ) : (
             <>
-              <button onClick={handleStart} className="game__menu-button">{'STA>RT'}</button>
+              <button onClick={handleStart} className="game__menu-button">{'START'}</button>
               <div className="game__menu-options">
-                <button onClick={handleMusic} className="game__menu-button game__menu-button-music">{`TURN MUSIC ${musicEnabled ? 'OF>F' : 'O<N'}`}</button>
+                <button onClick={handleMusic} className="game__menu-button game__menu-button-music">{`TURN MUSIC ${musicEnabled ? 'OFF' : 'ON'}`}</button>
                 <span className="game__menu-controls">
                   <p>Controls</p>
                   ← a / d →
