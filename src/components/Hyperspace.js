@@ -73,6 +73,8 @@ function HyperspaceTunnel() {
     }
 
     if (ship.current) {
+      const distToTunnel = ship.current.position.z - tunnel.current.position.z
+      tunnel.current.visible = distToTunnel < 1100 && distToTunnel > -2600
       if ((ship.current.position.z < lowerBound && ship.current.position.z > upperBound) ||
         (ship.current.position.z < prevLowerBound && ship.current.position.z > prevUpperBound)) {
         tunnel2.current.visible = true
@@ -108,9 +110,9 @@ function HyperspaceTunnel() {
 
   return (
     <group ref={tunnels}>
-      <mesh ref={tunnel} position={[0, 0, -4300]} rotation={[0, -Math.PI / 2, Math.PI / 2]}>
+      <mesh visible={false} ref={tunnel} position={[0, 0, -4300]} rotation={[0, -Math.PI / 2, Math.PI / 2]}>
         <latheBufferGeometry args={[lathe, 50]} />
-        <meshStandardMaterial fog={false} attach="material" side={BackSide} emissiveIntensity={0.4} emissive={COLORS[5].three} map={texture} />
+        <meshStandardMaterial fog={true} attach="material" side={BackSide} emissiveIntensity={0.4} emissive={COLORS[5].three} map={texture} />
       </mesh>
       <mesh visible={false} ref={tunnel2} position={[0, 0, -4300]} rotation={[0, -Math.PI / 2, Math.PI / 2]}>
         <latheBufferGeometry args={[lathe2, 50]} />

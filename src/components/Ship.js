@@ -245,7 +245,7 @@ function ShipModel(props, { children }) {
   return (
     <>
       <pointLight ref={pointLight} color="tomato" decay={10} distance={40} intensity={5} position={[0, 3, -5]} />
-      <PerspectiveCamera makeDefault ref={camera} fov={75} rotation={[0, Math.PI, 0]} position={[0, 10, -10]} />
+      <PerspectiveCamera makeDefault ref={camera} fov={75} near={0.5} far={5000} rotation={[0, Math.PI, 0]} position={[0, 10, -10]} />
       <group castShadow receiveShadow ref={ship} position={[0, 3, -10]} {...props} dispose={null}>
         {children}
         <mesh geometry={nodes.Ship_Body.geometry}>
