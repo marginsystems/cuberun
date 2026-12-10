@@ -11,7 +11,14 @@ const useStore = create((set, get) => {
     level: 0,
     gameOver: false,
     gameStarted: false,
-    musicEnabled: JSON.parse(localStorage.getItem('musicEnabled')) ?? false,
+    musicEnabled: (() => {
+      try {
+        const stored = localStorage.getItem('musicEnabled')
+        return stored === null ? true : JSON.parse(stored)
+      } catch {
+        return true
+      }
+    })(),
     isSpeedingUp: false,
     controls: {
       left: false,

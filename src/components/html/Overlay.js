@@ -46,17 +46,38 @@ const Overlay = () => {
   }, [progress])
 
   const handleStart = () => {
+    setHasInteracted()
     setGameStarted(true)
   }
 
   const handleMusic = () => {
+    setHasInteracted()
     enableMusic(!musicEnabled)
   }
+
+  useEffect(() => {
+    if (!shown) return
+    const onKey = (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (hasLoaded) {
+          e.preventDefault()
+          setHasInteracted()
+          setGameStarted(true)
+        }
+      } else if (e.code === 'KeyM') {
+        e.preventDefault()
+        setHasInteracted()
+        enableMusic(!musicEnabled)
+      }
+    }
+    window.addEventListener('keydown', onKey, { passive: false })
+    return () => window.removeEventListener('keydown', onKey)
+  }, [shown, hasLoaded, musicEnabled, enableMusic, setGameStarted, setHasInteracted])
 
   return shown ? (
     <div onClick={() => setHasInteracted()} className={`game__container`} style={{ opacity: shown ? 1 : 0, background: opaque ? '#141622FF' : '#141622CC' }}>
       <div className="game__menu">
-        <img className="game__logo" src="cuberun-logo.png" alt="Cuberun Logo" />
+        <img className="game__logo" src="./cuberun-logo.png" alt="Cuberun Logo" />
         <div className="game__subcontainer">
           {!hasLoaded ? (
             <Loader active={active} progress={progress} />
@@ -67,7 +88,7 @@ const Overlay = () => {
                 <button onClick={handleMusic} className="game__menu-button game__menu-button-music">{`TURN MUSIC ${musicEnabled ? 'OF>F' : 'O<N'}`}</button>
                 <span className="game__menu-controls">
                   <p>Controls</p>
-                  ← a / d →
+                  ← A / D → · SPACE START · M MUSIC
                 </span>
                 <span className="game__menu-warning">Photosensitivity warning - Game contains flashing lights</span>
                 <Author />

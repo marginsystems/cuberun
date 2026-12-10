@@ -17,6 +17,9 @@ export default function Hud() {
   const gameOver = useStore(s => s.gameOver)
   const gameStarted = useStore(s => s.gameStarted)
   const isSpeedingUp = useStore(s => s.isSpeedingUp)
+  const musicEnabled = useStore(s => s.musicEnabled)
+  const enableMusic = useStore(s => s.enableMusic)
+  const setHasInteracted = useStore(s => s.setHasInteracted)
 
   const [shown, setShown] = useState(false)
 
@@ -108,6 +111,18 @@ export default function Hud() {
           <h1 ref={scoreRef} className="score__number">{currentScore}</h1>
         </div>
       </div>
+      {!showControls && (
+        <button
+          type="button"
+          className="hud__music-btn"
+          onClick={() => {
+            setHasInteracted()
+            enableMusic(!musicEnabled)
+          }}
+        >
+          {`[M] MUSIC ${musicEnabled ? 'ON' : 'OFF'}`}
+        </button>
+      )}
     </div>
   ) : null
 }

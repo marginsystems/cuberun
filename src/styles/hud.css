@@ -4,6 +4,30 @@
   color: #eee;
   font-size: 8rem;
   font-weight: 700;
+  pointer-events: none;
+}
+
+.hud__music-btn {
+  position: absolute;
+  bottom: 2.5vh;
+  right: 3vh;
+  z-index: 1001;
+  pointer-events: auto;
+  background: rgba(20, 22, 34, 0.55);
+  border: 1px solid rgba(254, 32, 121, 0.6);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  color: #eee;
+  font-family: 'Commando', monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px #fe2079;
+  cursor: pointer;
+}
+
+.hud__music-btn:hover {
+  border-color: #fff;
+  color: #fff;
 }
 
 @keyframes pulse {
@@ -96,6 +120,7 @@
   padding-left: 2vh;
   padding-right: 2vh;
   z-index: 1001;
+  pointer-events: auto;
 }
 
 .control {
