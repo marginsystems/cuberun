@@ -1,0 +1,10 @@
+it('respects a muted launch without overwriting the saved music setting', () => {
+  localStorage.setItem('musicEnabled', 'true')
+  window.history.replaceState(null, '', '/?muted=1')
+  const { useStore } = require('./useStore')
+  expect(useStore.getState().musicEnabled).toBe(false)
+  useStore.getState().setHasInteracted()
+  expect(localStorage.getItem('musicEnabled')).toBe('true')
+  useStore.getState().enableMusic(false)
+  expect(localStorage.getItem('musicEnabled')).toBe('false')
+})

@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { Preload } from '@react-three/drei'
 
@@ -26,8 +26,16 @@ import Hud from './html/Hud'
 import GameOverScreen from './html/GameOverScreen'
 
 
+// This boundary commits only when the ship, track and sky have all loaded.
+// Effects presents the scene at priority 1. Unlock Start after that first draw.
+function FirstFrame() {
+  useFrame(() => useStore.setState({ sceneReady: true }), 2)
+  return null
+}
+
 export default function CubeWorld({ color, bgColor }) {
   const directionalLight = useStore((s) => s.directionalLight)
+  const sceneReady = useStore(s => s.sceneReady)
 
   return (
     <>
@@ -41,9 +49,7 @@ export default function CubeWorld({ color, bgColor }) {
             position={[0, Math.PI, 0]}
           />
           <ambientLight intensity={0.1} />
-          <Ship>
-            {directionalLight.current && <primitive object={directionalLight.current.target} />}
-          </Ship>
+          <Ship />
           <Walls />
           <Cubes />
           <CubeTunnel />
@@ -51,8 +57,7 @@ export default function CubeWorld({ color, bgColor }) {
           <KeyboardControls />
           <Effects />
           <GlobalColor />
-          <Music />
-          <Sound />
+          {sceneReady ? <><Music /><Sound /></> : <FirstFrame />}
           <Preload all />
         </Suspense>
       </Canvas>

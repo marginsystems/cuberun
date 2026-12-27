@@ -11,8 +11,8 @@ import { useStore } from '../../state/useStore'
 const Overlay = () => {
   const [shown, setShown] = useState(true)
   const [opaque, setOpaque] = useState(true)
-  const [hasLoaded, setHasLoaded] = useState(false)
-  const { active, progress } = useProgress()
+  const hasLoaded = useStore(s => s.sceneReady)
+  const { progress } = useProgress()
 
   const gameStarted = useStore(s => s.gameStarted)
   const gameOver = useStore(s => s.gameOver)
@@ -27,23 +27,13 @@ const Overlay = () => {
     } else if (!gameStarted) {
       setShown(true)
     }
-  }, [gameStarted, active, gameOver])
+  }, [gameStarted, gameOver])
 
   useEffect(() => {
     let t
     if (hasLoaded === opaque) t = setTimeout(() => setOpaque(!hasLoaded), 300)
     return () => clearTimeout(t)
   }, [hasLoaded, opaque])
-
-  useEffect(() => {
-    localStorage.setItem('musicEnabled', JSON.stringify(musicEnabled))
-  }, [musicEnabled])
-
-  useEffect(() => {
-    if (progress >= 100) {
-      setHasLoaded(true)
-    }
-  }, [progress])
 
   const handleStart = () => {
     setHasInteracted()
@@ -77,10 +67,10 @@ const Overlay = () => {
   return shown ? (
     <div onClick={() => setHasInteracted()} className={`game__container`} style={{ opacity: shown ? 1 : 0, background: opaque ? '#141622FF' : '#141622CC' }}>
       <div className="game__menu">
-        <img className="game__logo" src="./cuberun-logo.png" alt="Cuberun Logo" />
+        <img className="game__logo" crossOrigin="anonymous" src="./cuberun-logo.webp" alt="Cuberun Logo" />
         <div className="game__subcontainer">
           {!hasLoaded ? (
-            <Loader active={active} progress={progress} />
+            <Loader active progress={Math.min(progress, 99)} />
           ) : (
             <>
               <button onClick={handleStart} className="game__menu-button">{'STA>RT'}</button>

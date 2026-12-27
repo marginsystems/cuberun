@@ -1,9 +1,9 @@
-import React, { useRef, useLayoutEffect, useEffect, Suspense, useState } from 'react'
+import React, { useRef, useLayoutEffect, useEffect, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF, PerspectiveCamera, useTexture } from '@react-three/drei'
 import { MirroredRepeatWrapping, Vector2, Vector3 } from 'three'
 
-import shipModel from '../models/spaceship.gltf'
+import shipModel from '../models/spaceship.glb'
 
 import noiseTexture from '../textures/noise.png'
 import engineTexture from '../textures/enginetextureflip.png'
@@ -12,9 +12,12 @@ import engineTexture from '../textures/enginetextureflip.png'
 import { useStore, mutation } from '../state/useStore'
 
 const v = new Vector3()
+const engineMaps = [noiseTexture, engineTexture]
+useGLTF.preload(shipModel, false)
+useTexture.preload(engineMaps)
 
-function ShipModel(props, { children }) {
-  const { nodes, materials } = useGLTF(shipModel, "./draco/")
+export default function Ship() {
+  const { nodes, materials } = useGLTF(shipModel, false)
   // tie ship and camera ref to store to allow getting at them elsewhere
   const ship = useStore((s) => s.ship)
   const camera = useStore((s) => s.camera)
@@ -25,8 +28,7 @@ function ShipModel(props, { children }) {
   const coneExhaust = useRef()
   const outerConeExhaust = useRef()
 
-  const noise = useTexture(noiseTexture)
-  const exhaust = useTexture(engineTexture)
+  const [noise, exhaust] = useTexture(engineMaps)
 
   const leftWingTrail = useRef()
   const rightWingTrail = useRef()
@@ -246,8 +248,7 @@ function ShipModel(props, { children }) {
     <>
       <pointLight ref={pointLight} color="tomato" decay={10} distance={40} intensity={5} position={[0, 3, -5]} />
       <PerspectiveCamera makeDefault ref={camera} fov={75} near={0.5} far={5000} rotation={[0, Math.PI, 0]} position={[0, 10, -10]} />
-      <group castShadow receiveShadow ref={ship} position={[0, 3, -10]} {...props} dispose={null}>
-        {children}
+      <group castShadow receiveShadow ref={ship} position={[0, 3, -10]} dispose={null}>
         <mesh geometry={nodes.Ship_Body.geometry}>
           <meshStandardMaterial attach="material" color="lightblue" metalness={0.8} reflectivity={1} clearcoat={1} roughness={0} />
         </mesh>
@@ -281,36 +282,5 @@ function ShipModel(props, { children }) {
         </mesh>
       </group>
     </>
-  )
-}
-
-
-useGLTF.preload(shipModel, "./draco/")
-
-function Loading() {
-  return (
-    <mesh visible position={[0, 0.87, 0]} rotation={[0, 0, 0]}>
-      <sphereGeometry attach="geometry" args={[1, 16, 16]} />
-      <meshStandardMaterial
-        attach="material"
-        color="black"
-        transparent
-        opacity={1}
-        roughness={1}
-        metalness={0}
-      />
-    </mesh>
-  )
-}
-
-
-export default function Ship({ children }) {
-
-  return (
-    <Suspense fallback={<Loading />}>
-      <ShipModel>
-        {children}
-      </ShipModel>
-    </Suspense>
   )
 }

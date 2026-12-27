@@ -1,5 +1,5 @@
 import { Color, RepeatWrapping } from 'three'
-import React, { useRef, Suspense, useLayoutEffect } from 'react'
+import React, { useRef, useLayoutEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { useStore, mutation } from '../state/useStore'
@@ -19,14 +19,17 @@ const MOVE_DISTANCE = PLANE_SIZE * 2
 
 const color = new Color(0x000000)
 
-function Ground() {
+const grids = [gridPink, gridRed, gridOrange, gridGreen, gridBlue, gridPurple, gridRainbow]
+useTexture.preload(grids)
+
+export default function Ground() {
   const ground = useRef()
   const groundTwo = useRef()
 
   const plane = useRef()
   const planeTwo = useRef()
 
-  const textures = useTexture([gridPink, gridRed, gridOrange, gridGreen, gridBlue, gridPurple, gridRainbow])
+  const textures = useTexture(grids)
 
   const ship = useStore(s => s.ship)
   const incrementLevel = useStore(s => s.incrementLevel)
@@ -144,34 +147,5 @@ function Ground() {
         </mesh>
       </group>
     </>
-  )
-}
-
-function LoadingGround() {
-  return (
-    <mesh
-      receiveShadow
-      visible
-      position={[0, 0, 0]}
-      rotation={[-Math.PI / 2, 0, 0]}
-    >
-      <planeBufferGeometry attach="geometry" args={[5000, 5000, 1, 1]} />
-      <meshStandardMaterial
-        receiveShadow
-        attach="material"
-        color={`black`}
-        roughness={1}
-        metalness={0}
-      />
-    </mesh>
-  )
-}
-
-export default function CompleteGround() {
-
-  return (
-    <Suspense fallback={<LoadingGround />}>
-      <Ground />
-    </Suspense>
   )
 }

@@ -28,8 +28,8 @@ The development process will be detailed on my [website](https://adamkarlsten.co
 
 ## Screenshots
 
-![](./public/regular.PNG)
-![](./public/tunnelred.PNG)
+![](./screenshots/regular.PNG)
+![](./screenshots/tunnelred.PNG)
 
 ## Controls
 

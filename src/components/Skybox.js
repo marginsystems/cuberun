@@ -1,4 +1,4 @@
-import { Suspense, useRef, useMemo, useLayoutEffect } from 'react'
+import { useRef, useMemo, useLayoutEffect } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
 import { useTexture, Stars } from '@react-three/drei'
 import { Color, BackSide, MirroredRepeatWrapping } from 'three'
@@ -8,6 +8,8 @@ import galaxyTexture from '../textures/galaxy.jpg'
 import { mutation, useStore } from '../state/useStore'
 
 import { COLORS } from '../constants'
+
+useTexture.preload(galaxyTexture)
 
 function Sun() {
   const { clock } = useThree()
@@ -97,10 +99,10 @@ function Fog() {
 export default function Skybox() {
 
   return (
-    <Suspense fallback={null}>
+    <>
       <Sun />
       <Sky />
       <Fog />
-    </Suspense>
+    </>
   )
 }

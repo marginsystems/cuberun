@@ -1,12 +1,12 @@
-import { AudioListener, AudioLoader } from 'three'
-import { useRef, useEffect, useState, Suspense } from 'react'
-import { useLoader } from '@react-three/fiber'
+import { AudioListener } from 'three'
+import { useRef, useEffect, useState } from 'react'
+import useClip from '../audio/useClip'
 
 import { useStore } from '../state/useStore'
 
 import speedUp from '../audio/speedup.mp3'
 
-function Sound() {
+export default function Sound() {
   const sound = useRef()
   const soundOrigin = useRef()
 
@@ -15,13 +15,16 @@ function Sound() {
   const musicEnabled = useStore(s => s.musicEnabled)
   const level = useStore(s => s.level)
   const gameStarted = useStore(s => s.gameStarted)
+  const gameOver = useStore(s => s.gameOver)
+  const previousLevel = useRef(level)
 
   const [listener] = useState(() => new AudioListener())
 
-  const speedUpSound = useLoader(AudioLoader, speedUp)
+  const speedUpSound = useClip(speedUp, musicEnabled && gameStarted)
 
 
   useEffect(() => {
+    if (!speedUpSound) return
     sound.current.setBuffer(speedUpSound)
 
     if (musicEnabled) {
@@ -38,24 +41,16 @@ function Sound() {
   }, [speedUpSound, musicEnabled, camera, listener])
 
   useEffect(() => {
-    if (gameStarted && level > 0) {
-      sound.current.setBuffer(speedUpSound)
+    const advanced = level > previousLevel.current
+    previousLevel.current = level
+    if (advanced && gameStarted && !gameOver && musicEnabled && speedUpSound) {
       sound.current.play()
     }
-  }, [gameStarted, level, speedUpSound])
+  }, [gameStarted, gameOver, musicEnabled, level, speedUpSound])
 
   return (
     <group ref={soundOrigin}>
       <audio ref={sound} args={[listener]} />
     </group>
-  )
-}
-
-export default function SuspenseSound() {
-
-  return (
-    <Suspense fallback={null}>
-      <Sound />
-    </Suspense>
   )
 }

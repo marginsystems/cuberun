@@ -1,7 +1,8 @@
-import { AudioListener, AudioLoader, AudioAnalyser } from 'three'
-import { useRef, useEffect, useState, Suspense } from 'react'
-import { useLoader, useFrame } from '@react-three/fiber'
+import { AudioListener, AudioAnalyser } from 'three'
+import { useRef, useEffect, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { MathUtils } from 'three'
+import useClip from '../audio/useClip'
 
 
 import { mutation, useStore } from '../state/useStore'
@@ -11,7 +12,7 @@ import introSong from '../audio/intro-loop.mp3'
 import mainSong from '../audio/main-nodrums.mp3'
 import mainSongDrums from '../audio/main-onlydrums.mp3'
 
-function Music() {
+export default function Music() {
   const introPlayer = useRef()
   const themePlayer = useRef()
   const drumPlayer = useRef()
@@ -27,9 +28,9 @@ function Music() {
 
   const [listener] = useState(() => new AudioListener())
 
-  const introTheme = useLoader(AudioLoader, introSong)
-  const mainTheme = useLoader(AudioLoader, mainSong)
-  const mainThemeDrums = useLoader(AudioLoader, mainSongDrums)
+  const introTheme = useClip(introSong, musicEnabled)
+  const mainTheme = useClip(mainSong, musicEnabled && hasInteracted)
+  const mainThemeDrums = useClip(mainSongDrums, musicEnabled && hasInteracted)
 
   const themeFilter = useRef()
   const audioAnalyzer = useRef()
@@ -38,21 +39,13 @@ function Music() {
   const themeVolume = useRef(0)
   const drumVolume = useRef(0)
 
-  const introPlaying = useRef(true)
-  const startCrossfade = useRef(false)
-
   useEffect(() => {
-    if (hasInteracted && musicEnabled) {
-      introPlayer.current.context.resume()
-    }
-  }, [hasInteracted, musicEnabled])
-
-  useEffect(() => {
-    introPlayer.current.setBuffer(introTheme)
+    if (introTheme) introPlayer.current.setBuffer(introTheme)
   }, [introTheme])
 
   // creates a lowpass filter with the browser audio API, also an audio analyzer
   useEffect(() => {
+    if (!mainTheme) return
     themePlayer.current.setBuffer(mainTheme)
     themeFilter.current = themePlayer.current.context.createBiquadFilter()
     themeFilter.current.type = "lowpass"
@@ -62,6 +55,7 @@ function Music() {
   }, [mainTheme])
 
   useEffect(() => {
+    if (!mainThemeDrums) return
     drumPlayer.current.setBuffer(mainThemeDrums)
 
     audioAnalyzer.current = new AudioAnalyser(drumPlayer.current, 32)
@@ -69,6 +63,7 @@ function Music() {
 
   useEffect(() => {
     if (!musicEnabled) {
+      mutation.currentMusicLevel = 0
       if (introPlayer.current?.isPlaying) {
         introPlayer.current.stop()
       }
@@ -82,10 +77,10 @@ function Music() {
   }, [musicEnabled])
 
   useEffect(() => {
-    if (musicEnabled && !gameOver) {
+    introPlayer.current.setLoop(true)
+    if (musicEnabled && hasInteracted && introTheme) {
       if (!introPlayer.current.isPlaying) {
         introPlayer.current.play()
-        introPlaying.current = true
       }
     } else {
       if (introPlayer.current?.isPlaying) {
@@ -93,7 +88,6 @@ function Music() {
       }
     }
 
-    introPlayer.current.setLoop(true)
     themePlayer.current.setLoop(true)
     drumPlayer.current.setLoop(true)
 
@@ -103,7 +97,7 @@ function Music() {
       return () => cam.remove(listener)
     }
 
-  }, [musicEnabled, introTheme, mainTheme, mainThemeDrums, gameStarted, gameOver, camera, listener])
+  }, [musicEnabled, hasInteracted, introTheme, camera, listener])
 
   useEffect(() => {
     if (level > 0 && level % 2 === 0) {
@@ -116,31 +110,20 @@ function Music() {
   }, [level])
 
   useFrame((state, delta) => {
-    if (musicEnabled) {
+    if (musicEnabled && themeFilter.current && audioAnalyzer.current) {
 
-      if (audioAnalyzer.current) {
-        const audioLevel = MathUtils.inverseLerp(0, 255, audioAnalyzer.current.getFrequencyData()[0])
-        mutation.currentMusicLevel = audioLevel
+      mutation.currentMusicLevel = MathUtils.inverseLerp(0, 255, audioAnalyzer.current.getFrequencyData()[0])
+
+      // The two stems can finish downloading in either order. Start together,
+      // including when the player enables music part way through a run.
+      if (gameStarted && !gameOver && !themePlayer.current.isPlaying) {
+        themePlayer.current.setVolume(themeVolume.current)
+        drumPlayer.current.setVolume(drumVolume.current)
+        themePlayer.current.play()
+        drumPlayer.current.play()
       }
 
-      // start playing main theme "on the beat" when game starts
-      if (gameStarted && !themePlayer.current.isPlaying) {
-        if (introPlayer.current.context.currentTime.toFixed(1) % 9.6 === 0) {
-          startCrossfade.current = true
-          themePlayer.current.play()
-          drumPlayer.current.play()
-          themePlayer.current.setVolume(0)
-          drumPlayer.current.setVolume(0)
-        }
-      }
-
-      // crossfade intro music to main theme when game starts
       if (gameStarted && !gameOver && themeVolume.current < 1) {
-        if (!themePlayer.current.isPlaying) {
-          themePlayer.current.play()
-          drumPlayer.current.play()
-        }
-
         themeFilter.current.frequency.value += delta * 4000
 
         if (themeVolume.current + delta * 0.2 > 1) {
@@ -165,10 +148,6 @@ function Music() {
 
       // Crossfade main theme back to intro on game over
       if (gameOver && introVolume.current < 1) {
-        if (!introPlayer.current.isPlaying) {
-          introPlayer.current.play()
-        }
-
         themeFilter.current.frequency.value -= delta * 4000
 
         if (themeVolume.current - delta * 0.2 < 0) {
@@ -198,14 +177,5 @@ function Music() {
       <audio ref={themePlayer} args={[listener]} />
       <audio ref={drumPlayer} args={[listener]} />
     </group>
-  )
-}
-
-export default function SuspenseMusic() {
-
-  return (
-    <Suspense fallback={null}>
-      <Music />
-    </Suspense>
   )
 }

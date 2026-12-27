@@ -6,7 +6,7 @@ import { MirroredRepeatWrapping, Vector2, BackSide } from 'three'
 import { useStore, mutation } from '../state/useStore'
 import { PLANE_SIZE, COLORS, LEVEL_SIZE } from '../constants'
 
-import galaxyTexture from '../textures/galaxyTextureBW.png'
+import galaxyTexture from '../textures/galaxyTextureBW.webp'
 
 function HyperspaceTunnel() {
   const texture = useTexture(galaxyTexture)
